@@ -1,0 +1,24 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Trailer</title>
+<meta name="robots" content="noindex">
+<style>html,body{margin:0;height:100%;background:#000;overflow:hidden}#p{position:absolute;left:0;top:0;width:100%;height:100%}</style>
+<div id="p"></div>
+<script>
+// Holds a YouTube player for a page that frames this one, and tells that page what the player is doing.
+var key = (location.search.match(/[?&]v=([\w-]{6,20})(&|$)/) || [])[1];
+function say(state) { parent.postMessage({ nova: 'trailer', state: state }, '*'); }
+function onYouTubeIframeAPIReady() {
+  new YT.Player('p', {
+    videoId: key, width: '100%', height: '100%',
+    playerVars: { autoplay: 1, controls: 0, rel: 0, modestbranding: 1, iv_load_policy: 3, fs: 0, disablekb: 1, playsinline: 1 },
+    events: {
+      onReady: function (e) { e.target.playVideo(); },
+      onStateChange: function (e) { say(e.data === 1 ? 'playing' : e.data === 0 ? 'ended' : 'waiting'); },
+      onError: function () { say('error'); }
+    }
+  });
+}
+if (!key) say('error');
+</script>
+<script src="https://www.youtube.com/iframe_api"></script>
